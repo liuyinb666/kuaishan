@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+data/
+testdata/
+*.session
+*.session-journal
+telegram_sessions/
+user_data/
+.DS_Store
