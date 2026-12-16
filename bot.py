@@ -32,8 +32,7 @@ def _int_env(name: str, default: int) -> int:
 API_ID = _int_env("API_ID", 32989991)
 API_HASH = os.getenv("API_HASH", "25c3648de034976670e6f3663211a1cc")
 BOT_TOKEN = os.getenv("BOT_TOKEN", "9183658573:AAFDBUrfjASDAYZnjiVqSJBy27F4b_Xagr4")
-API_URL = os.getenv("API_URL", "https://yu28.top/api/kj.json?nbr=100")
-API_KEY = os.getenv("API_KEY", "yu28_1648a49b87f246bc")
+API_URL = os.getenv("API_URL", "https://pc28.help/api/kj.json?nbr=100")
 
 # 代理（可选）。Railway 在境外，一般不需要；要挂住宅/自建代理时填
 # 例：socks5://user:pass@host:1080 或 http://host:8080
