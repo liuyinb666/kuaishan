@@ -33,6 +33,8 @@ API_ID = _int_env("API_ID", 32989991)
 API_HASH = os.getenv("API_HASH", "25c3648de034976670e6f3663211a1cc")
 BOT_TOKEN = os.getenv("BOT_TOKEN", "9183658573:AAFDBUrfjASDAYZnjiVqSJBy27F4b_Xagr4")
 API_URL = os.getenv("API_URL", "https://pc28.help/api/kj.json?nbr=100")
+# 接口本身是公开的，只有你想带鉴权头时才设 API_KEY
+API_KEY = os.getenv("API_KEY", "").strip()
 
 # 代理（可选）。Railway 在境外，一般不需要；要挂住宅/自建代理时填
 # 例：socks5://user:pass@host:1080 或 http://host:8080
@@ -268,13 +270,21 @@ class DataFetcher:
     @staticmethod
     async def fetch_history_list():
         try:
-            headers = {"Authorization": f"Bearer {API_KEY}", "X-API-Key": API_KEY}
+            headers = {"User-Agent": "Mozilla/5.0"}
+            if API_KEY:
+                headers.update({"Authorization": f"Bearer {API_KEY}", "X-API-Key": API_KEY})
             async with aiohttp.ClientSession(headers=headers) as session:
                 async with session.get(API_URL, timeout=15) as resp:
                     if resp.status == 200:
-                        return (await resp.json()).get("data", [])
+                        payload = await resp.json(content_type=None)
+                        data = payload.get("data", [])
+                        if not data:
+                            logger.warning(f"开奖接口返回空数据: {str(payload)[:200]}")
+                        return data
+                    body = (await resp.text())[:200]
+                    logger.error(f"开奖接口 HTTP {resp.status}: {body}")
         except Exception as e:
-            logger.error(f"抓取异常: {e}")
+            logger.error(f"抓取异常: {type(e).__name__}: {e}")
         return []
 
     @staticmethod
@@ -994,6 +1004,8 @@ class SystemOrchestrator:
                         # 立即处理最新一期（生成下一期预测并发送）
                         await self.do_broadcast(u, latest)
                     else:
+                        # 拿不到数据就把开关退回原状态，避免显示“已开启”却一直不播报
+                        u.broadcast_enabled = False
                         await event.answer("暂时无法获取开奖数据，请稍后重试", alert=True)
                 u.save()
                 await event.edit("报数设置", buttons=self.broadcast_settings_keyboard(u))
